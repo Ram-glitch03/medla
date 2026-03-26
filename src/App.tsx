@@ -95,7 +95,7 @@ const Navbar = ({ activePage, setActivePage }: { activePage: string, setActivePa
           <img
             src="/logo-medla-oficial.png"
             alt="Medla Asesores Logo"
-            className="h-16 w-auto object-contain logo-black"
+            className={`h-16 w-auto object-contain transition-[filter] duration-500 ${revealed ? 'logo-black' : 'logo-white'}`}
           />
         </div>
 
@@ -106,7 +106,7 @@ const Navbar = ({ activePage, setActivePage }: { activePage: string, setActivePa
               <button
                 key={link.id}
                 onClick={() => setActivePage(link.id)}
-                className={`text-sm tracking-widest uppercase font-medium transition-colors hover:text-brand-accent ${activePage === link.id ? 'text-brand-accent' : 'text-brand-primary'}`}
+                className={`text-sm tracking-widest uppercase font-medium transition-colors hover:text-brand-accent ${activePage === link.id ? 'text-brand-accent' : (revealed ? 'text-brand-primary' : 'text-white')}`}
               >
                 {link.name}
               </button>
@@ -114,7 +114,7 @@ const Navbar = ({ activePage, setActivePage }: { activePage: string, setActivePa
           </div>
           <motion.button
             onClick={() => setActivePage('action')}
-            className="btn-primary py-2 px-6 text-sm ml-2"
+            className={`btn-primary py-2 px-6 text-sm ml-2`}
             animate={{
               opacity: revealed ? 1 : 0,
               x: revealed ? 0 : 12,
@@ -127,7 +127,7 @@ const Navbar = ({ activePage, setActivePage }: { activePage: string, setActivePa
         </div>
 
         {/* Mobile Toggle */}
-        <button className="md:hidden" onClick={() => setIsOpen(!isOpen)}>
+        <button className={`md:hidden ${revealed ? 'text-brand-primary' : 'text-white'}`} onClick={() => setIsOpen(!isOpen)}>
           {isOpen ? <X /> : <Menu />}
         </button>
       </div>
