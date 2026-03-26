@@ -14,7 +14,12 @@ import {
   Globe,
   Shield,
   CreditCard,
-  Calendar as CalendarIcon
+  Calendar as CalendarIcon,
+  Home,
+  Briefcase,
+  Users,
+  BookOpen,
+  CalendarCheck
 } from 'lucide-react';
 import { ServiceCard } from './components/ServiceCard';
 import { SERVICES, TESTIMONIALS, TEAM, COLORS, FAQS, SUCCESS_CASES, SERVICE_PACKAGES } from './constants';
@@ -46,6 +51,21 @@ const imageReveal = {
 
 const Navbar = ({ activePage, setActivePage }: { activePage: string, setActivePage: (p: string) => void }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isScrollingUp, setIsScrollingUp] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const lastY = React.useRef(0);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setIsScrollingUp(y < lastY.current || y < 60);
+      lastY.current = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const revealed = isScrollingUp || isHovered;
 
   const navLinks = [
     { name: 'Inicio', id: 'home' },
@@ -55,7 +75,18 @@ const Navbar = ({ activePage, setActivePage }: { activePage: string, setActivePa
   ];
 
   return (
-    <nav className="glass-nav">
+    <nav
+      className="sticky top-0 z-50 border-b transition-all duration-500"
+      style={{
+        backgroundColor: revealed ? 'rgba(249,248,246,0.93)' : 'transparent',
+        backdropFilter: revealed ? 'blur(20px)' : 'none',
+        WebkitBackdropFilter: revealed ? 'blur(20px)' : 'none',
+        borderBottomColor: revealed ? 'rgba(26,26,26,0.06)' : 'transparent',
+        boxShadow: revealed ? '0 1px 30px rgba(26,26,26,0.05)' : 'none',
+      }}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
         <div
           className="flex items-center gap-4 cursor-pointer group"
@@ -64,28 +95,35 @@ const Navbar = ({ activePage, setActivePage }: { activePage: string, setActivePa
           <img
             src="/logo-medla-oficial.png"
             alt="Medla Asesores Logo"
-            className="h-16 w-auto object-contain"
+            className="h-16 w-auto object-contain logo-black"
           />
         </div>
 
         {/* Desktop Nav */}
-        <div className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
-            <button
-              key={link.id}
-              onClick={() => setActivePage(link.id)}
-              className={`text-sm font-medium uppercase tracking-widest transition-colors hover:text-brand-accent ${activePage === link.id ? 'text-brand-accent' : 'text-brand-primary'
-                }`}
-            >
-              {link.name}
-            </button>
-          ))}
-          <button
+        <div className="hidden md:flex items-center gap-4">
+          <div className="flex bg-transparent rounded-full px-4 gap-6">
+            {navLinks.map((link) => (
+              <button
+                key={link.id}
+                onClick={() => setActivePage(link.id)}
+                className={`text-sm tracking-widest uppercase font-medium transition-colors hover:text-brand-accent ${activePage === link.id ? 'text-brand-accent' : 'text-brand-primary'}`}
+              >
+                {link.name}
+              </button>
+            ))}
+          </div>
+          <motion.button
             onClick={() => setActivePage('action')}
-            className="btn-primary py-2 px-6 text-sm"
+            className="btn-primary py-2 px-6 text-sm ml-2"
+            animate={{
+              opacity: revealed ? 1 : 0,
+              x: revealed ? 0 : 12,
+              pointerEvents: revealed ? 'auto' : 'none',
+            }}
+            transition={{ duration: 0.3, ease: 'easeOut' }}
           >
             Reservar Cita
-          </button>
+          </motion.button>
         </div>
 
         {/* Mobile Toggle */}
@@ -142,7 +180,7 @@ const Footer = ({ setActivePage }: { setActivePage: (p: string) => void }) => {
             <img
               src="/logo-medla-oficial.png"
               alt="Medla Asesores Logo"
-              className="h-20 w-auto object-contain drop-shadow-lg"
+              className="h-20 w-auto object-contain logo-white"
             />
           </div>
           <p className="text-brand-muted max-w-md mb-8">
@@ -247,6 +285,187 @@ const PricingSection = ({ setActivePage }: { setActivePage: (p: string) => void 
   );
 };
 
+// --- Service Carousel ---
+const CARDS_VISIBLE = 3;
+
+const ServiceCarousel = ({
+  services,
+  setSelectedService,
+  setActivePage,
+}: {
+  services: Service[];
+  setSelectedService: (s: Service) => void;
+  setActivePage: (p: string) => void;
+}) => {
+  const [current, setCurrent] = useState(0);
+  const [direction, setDirection] = useState(0);
+  const total = services.length;
+  // Non-overlapping pages: page 0 = [0,1,2], page 1 = [3,4], etc.
+  const totalPages = Math.ceil(total / CARDS_VISIBLE);
+  const maxIndex = totalPages - 1;
+
+  const paginate = (dir: number) => {
+    const next = Math.max(0, Math.min(current + dir, maxIndex));
+    if (next === current) return;
+    setDirection(dir);
+    setCurrent(next);
+  };
+
+  // Services for current page
+  const pageStart = current * CARDS_VISIBLE;
+  const visibleServices = services.slice(pageStart, pageStart + CARDS_VISIBLE);
+
+  const variants = {
+    enter: (d: number) => ({
+      x: d > 0 ? '100%' : '-100%',
+      opacity: 0,
+    }),
+    center: {
+      x: 0,
+      opacity: 1,
+      transition: { duration: 0.55, ease: [0.25, 0.46, 0.45, 0.94] as any },
+    },
+    exit: (d: number) => ({
+      x: d > 0 ? '-100%' : '100%',
+      opacity: 0,
+      transition: { duration: 0.45, ease: [0.25, 0.46, 0.45, 0.94] as any },
+    }),
+  };
+
+  return (
+    <section className="section-padding bg-brand-bg relative overflow-hidden">
+      {/* Background grid decoration */}
+      <div className="absolute inset-0 opacity-[0.025] pointer-events-none">
+        <div className="absolute inset-0" style={{ backgroundImage: 'repeating-linear-gradient(0deg,#1A1A1A 0,#1A1A1A 1px,transparent 1px,transparent 60px),repeating-linear-gradient(90deg,#1A1A1A 0,#1A1A1A 1px,transparent 1px,transparent 60px)' }} />
+      </div>
+
+      <div className="max-w-7xl mx-auto relative z-10">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
+          <div className="max-w-2xl">
+            <span className="text-brand-accent uppercase tracking-widest text-xs font-bold mb-4 block">Nuestros Servicios</span>
+            <h2 className="text-5xl md:text-6xl mb-6">Ecosistema Empresarial</h2>
+            <p className="text-brand-muted text-lg">
+              Un conjunto completo de herramientas y asesoramiento diseñado para escalar su negocio con seguridad.
+            </p>
+          </div>
+          <button onClick={() => setActivePage('services')} className="text-brand-accent font-bold uppercase tracking-widest flex items-center gap-3 hover:gap-5 transition-all group whitespace-nowrap shrink-0">
+            Ver todos los servicios <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
+          </button>
+        </div>
+
+        {/* Carousel track */}
+        <div className="relative">
+          <div className="overflow-hidden">
+            <AnimatePresence custom={direction} mode="popLayout">
+              <motion.div
+                key={current}
+                custom={direction}
+                variants={variants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+              >
+                {visibleServices.map((service, i) => (
+                  <ServiceCard
+                    key={service.id}
+                    title={service.title}
+                    description={service.description}
+                    icon={service.icon}
+                    index={current + i}
+                    onClick={() => setSelectedService(service)}
+                  />
+                ))}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Navigation */}
+          <div className="flex items-center justify-between mt-12">
+            {/* Dot indicators */}
+            <div className="flex items-center gap-3">
+              {Array.from({ length: totalPages }).map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => { setDirection(i > current ? 1 : -1); setCurrent(i); }}
+                  className={`transition-all duration-300 rounded-none ${i === current ? 'w-8 h-1 bg-brand-accent' : 'w-2 h-1 bg-brand-primary/20 hover:bg-brand-accent/50'}`}
+                />
+              ))}
+            </div>
+
+            {/* Arrows */}
+            <div className="flex items-center gap-3">
+              <motion.button
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.93 }}
+                onClick={() => paginate(-1)}
+                disabled={current === 0}
+                className={`w-12 h-12 border flex items-center justify-center transition-all duration-300 ${current === 0 ? 'border-brand-primary/10 text-brand-primary/20 cursor-not-allowed' : 'border-brand-primary/30 text-brand-primary hover:border-brand-accent hover:text-brand-accent hover:bg-brand-accent/5'}`}
+              >
+                <ChevronRight size={18} className="rotate-180" />
+              </motion.button>
+              <motion.button
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.93 }}
+                onClick={() => paginate(1)}
+                disabled={current >= maxIndex}
+                className={`w-12 h-12 border flex items-center justify-center transition-all duration-300 ${current >= maxIndex ? 'border-brand-primary/10 text-brand-primary/20 cursor-not-allowed' : 'border-brand-primary/30 text-brand-primary hover:border-brand-accent hover:text-brand-accent hover:bg-brand-accent/5'}`}
+              >
+                <ChevronRight size={18} />
+              </motion.button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// --- Success Cases Marquee ---
+const SuccessCasesMarquee = () => {
+  return (
+    <section className="section-padding bg-white overflow-hidden relative">
+      <div className="max-w-7xl mx-auto mb-16">
+        <div className="flex flex-col md:flex-row justify-between items-end gap-8">
+          <div>
+            <span className="text-brand-accent uppercase tracking-widest text-xs font-bold mb-4 block">Resultados Tangibles</span>
+            <h2 className="text-5xl md:text-6xl mb-4">Casos de Éxito</h2>
+            <p className="text-brand-muted text-lg max-w-xl">
+              Nuestra trayectoria se define por los resultados reales que logramos para nuestros clientes.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Marquee track */}
+      <div className="relative flex w-full flex-col items-center justify-center overflow-hidden">
+        <div className="group flex overflow-hidden [--gap:1.5rem] [gap:var(--gap)] [--duration:38s] flex-row">
+          <div className="flex shrink-0 justify-around [gap:var(--gap)] animate-marquee flex-row group-hover:[animation-play-state:paused]">
+            {[...Array(3)].map((_, setIndex) =>
+              SUCCESS_CASES.map((c, i) => (
+                <div
+                  key={`${setIndex}-${i}`}
+                  className="relative flex-shrink-0 w-80 bg-brand-bg border border-brand-primary/8 p-8 group/card hover:border-brand-accent/40 transition-all duration-300 hover:shadow-[0_8px_32px_rgba(197,163,126,0.15)]"
+                >
+                  <div className="absolute top-0 left-0 w-1 h-full bg-brand-accent" />
+                  <span className="text-[9px] uppercase tracking-widest font-bold text-brand-accent mb-4 block pl-4">{c.category}</span>
+                  <h3 className="text-base font-bold uppercase tracking-tight mb-3 pl-4 group-hover/card:text-brand-accent transition-colors duration-300">{c.title}</h3>
+                  <p className="text-brand-muted text-sm leading-relaxed font-light pl-4">{c.outcome}</p>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Gradient fades */}
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-white to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-white to-transparent" />
+      </div>
+    </section>
+  );
+};
+
 // --- Pages ---
 
 
@@ -330,7 +549,24 @@ const HomePage = ({ setActivePage }: { setActivePage: (p: string) => void }) => 
       </AnimatePresence>
 
       {/* Hero Section */}
-      <section className="relative h-[95vh] flex items-center">
+      <section className="relative h-[95vh] flex items-center scanline">
+        {/* Floating particles */}
+        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+          {[
+            { top: '20%', left: '10%', size: 2, cls: 'float-1' },
+            { top: '35%', left: '75%', size: 3, cls: 'float-2' },
+            { top: '65%', left: '20%', size: 1.5, cls: 'float-3' },
+            { top: '55%', left: '85%', size: 2.5, cls: 'float-1' },
+            { top: '80%', left: '50%', size: 1, cls: 'float-2' },
+            { top: '15%', left: '55%', size: 4, cls: 'float-3' },
+          ].map((p, i) => (
+            <div
+              key={i}
+              className={`absolute rounded-full bg-brand-accent ${p.cls}`}
+              style={{ top: p.top, left: p.left, width: `${p.size * 2}px`, height: `${p.size * 2}px` }}
+            />
+          ))}
+        </div>
         <div className="absolute inset-0 z-0 overflow-hidden">
           <motion.img
             variants={imageReveal}
@@ -353,13 +589,24 @@ const HomePage = ({ setActivePage }: { setActivePage: (p: string) => void }) => 
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.3 }}
-              className="inline-block px-4 py-1 border border-brand-accent text-brand-accent uppercase tracking-[0.4em] text-xs font-bold mb-8"
+              className="inline-flex items-center gap-3 px-4 py-1.5 border border-brand-accent/60 text-brand-accent uppercase tracking-[0.4em] text-xs font-bold mb-8 relative"
             >
+              <span className="w-1.5 h-1.5 rounded-full bg-brand-accent animate-pulse" />
               Excelencia en Asesoramiento
             </motion.span>
-            <h1 className="text-6xl md:text-8xl font-serif mb-10 leading-[1.05] tracking-tight">
+            <h1 className="text-6xl md:text-8xl font-serif mb-4 leading-[1.05] tracking-tight">
               Lideramos su <span className="italic text-brand-accent">estrategia</span> legal
             </h1>
+            {/* Decorative accent line */}
+            <motion.div
+              initial={{ scaleX: 0, opacity: 0 }}
+              animate={{ scaleX: 1, opacity: 1 }}
+              transition={{ delay: 0.85, duration: 1, ease: [0.16, 1, 0.3, 1] }}
+              className="origin-left mb-10"
+              style={{ width: 96 }}
+            >
+              <div className="h-[2px] w-full bg-brand-accent shadow-[0_0_12px_rgba(197,163,126,0.9),0_0_24px_rgba(197,163,126,0.5)]" />
+            </motion.div>
             <p className="text-xl text-white/70 mb-12 max-w-2xl leading-relaxed font-light">
               Combinamos visión empresarial con rigor jurídico para ofrecer soluciones que no solo protegen, sino que impulsan su crecimiento en España.
             </p>
@@ -376,7 +623,7 @@ const HomePage = ({ setActivePage }: { setActivePage: (p: string) => void }) => 
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => setActivePage('services')}
-                className="btn-secondary border-white/30 text-white hover:bg-white hover:text-brand-primary backdrop-blur-sm"
+                className="px-8 py-4 border-2 border-white/60 text-white font-medium tracking-[0.1em] transition-all duration-300 hover:bg-white hover:text-brand-primary backdrop-blur-sm"
               >
                 Explorar Servicios
               </motion.button>
@@ -406,14 +653,6 @@ const HomePage = ({ setActivePage }: { setActivePage: (p: string) => void }) => 
           </motion.div>
         </div>
 
-        <motion.div
-          animate={{ y: [0, 10, 0] }}
-          transition={{ repeat: Infinity, duration: 2 }}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 text-white/30 text-xs flex flex-col items-center gap-2"
-        >
-          <span className="uppercase tracking-[0.3em]">Scroll</span>
-          <div className="w-px h-12 bg-gradient-to-b from-white/30 to-transparent"></div>
-        </motion.div>
       </section>
 
       {/* Trust Signals / Client Carousel */}
@@ -459,89 +698,10 @@ const HomePage = ({ setActivePage }: { setActivePage: (p: string) => void }) => 
         </div>
       </section>
 
-      {/* Success Cases (New Section) */}
-      <section className="section-padding bg-white overflow-hidden">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row justify-between items-end mb-20 gap-8">
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={fadeIn}
-              className="max-w-2xl"
-            >
-              <span className="text-brand-accent uppercase tracking-widest text-xs font-bold mb-4 block">Resultados Tangibles</span>
-              <h2 className="text-5xl md:text-6xl mb-6">Casos de Éxito</h2>
-              <p className="text-brand-muted text-lg">
-                Nuestra trayectoria se define por los resultados que logramos para nuestros clientes.
-              </p>
-            </motion.div>
-          </div>
+      {/* Services Carousel */}
+      <ServiceCarousel services={SERVICES} setSelectedService={setSelectedService} setActivePage={setActivePage} />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-            {SUCCESS_CASES.map((caseItem, idx) => (
-              <motion.div
-                key={idx}
-                initial={{ opacity: 0, x: idx % 2 === 0 ? -30 : 30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.8 }}
-                viewport={{ once: true }}
-                className="group relative overflow-hidden bg-brand-bg p-12 border-l-4 border-brand-accent"
-              >
-                <span className="text-[10px] uppercase tracking-widest font-bold text-brand-accent mb-4 block">{caseItem.category}</span>
-                <h3 className="text-2xl mb-6 font-serif italic">{caseItem.title}</h3>
-                <p className="text-brand-primary text-xl font-light leading-relaxed">
-                  {caseItem.outcome}
-                </p>
-                <div className="mt-10 w-12 h-px bg-brand-primary/20 group-hover:w-full transition-all duration-700"></div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Services Overview / Dashboard */}
-      <section className="section-padding bg-brand-bg relative">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row justify-between items-end mb-20 gap-8">
-            <div className="max-w-2xl">
-              <span className="text-brand-accent uppercase tracking-widest text-xs font-bold mb-4 block">Dashboard de Soluciones</span>
-              <h2 className="text-5xl md:text-6xl mb-6">Ecosistema Empresarial</h2>
-              <p className="text-brand-muted text-lg">
-                Un conjunto completo de herramientas y asesoramiento diseñado para escalar su negocio con seguridad.
-              </p>
-            </div>
-            <button onClick={() => setActivePage('services')} className="text-brand-accent font-bold uppercase tracking-widest flex items-center gap-3 hover:gap-5 transition-all group">
-              Ver detalles técnicos <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
-            </button>
-          </div>
-
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
-          >
-            {SERVICES.map((service) => (
-              <motion.div key={service.id} variants={fadeIn}>
-                <ServiceCard
-                  title={service.title}
-                  description={service.description}
-                  icon={service.icon}
-                  onClick={() => setSelectedService(service)}
-                />
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Pricing Section (New) */}
-      <PricingSection setActivePage={setActivePage} />
-
-      {/* Process Section (Visual Reference 1 Style) */}
-
+      {/* Process Section - Metodología MEDLA */}
       <section className="bg-brand-primary text-white overflow-hidden">
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row">
           <div className="lg:w-1/2 relative min-h-[500px] overflow-hidden">
@@ -567,7 +727,6 @@ const HomePage = ({ setActivePage }: { setActivePage: (p: string) => void }) => 
             >
               <motion.span variants={fadeIn} className="text-brand-accent uppercase tracking-[0.3em] text-[10px] font-bold mb-6 block">Metodología Medla</motion.span>
               <motion.h2 variants={fadeIn} className="text-5xl md:text-6xl mb-16 leading-tight">Simple, transparente y efectivo</motion.h2>
-
               <div className="space-y-16">
                 {[
                   { n: '01', t: 'Auditoría Inicial', d: 'Evaluamos riesgos y oportunidades ocultas en su estructura actual.' },
@@ -588,7 +747,13 @@ const HomePage = ({ setActivePage }: { setActivePage: (p: string) => void }) => 
         </div>
       </section>
 
-      {/* FAQ Section (New Section) */}
+      {/* Pricing Section */}
+      <PricingSection setActivePage={setActivePage} />
+
+      {/* Success Cases - Marquee */}
+      <SuccessCasesMarquee />
+
+      {/* FAQ Section */}
       <section className="section-padding bg-brand-bg">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-20">
@@ -622,38 +787,6 @@ const HomePage = ({ setActivePage }: { setActivePage: (p: string) => void }) => 
               </div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="section-padding bg-white relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-full opacity-[0.02] pointer-events-none">
-          <div className="absolute top-20 left-20 text-[20vw] font-serif italic">Trust</div>
-        </div>
-        <div className="max-w-7xl mx-auto text-center mb-20 relative z-10">
-          <h2 className="text-5xl md:text-6xl mb-6">La voz de la experiencia</h2>
-          <p className="text-brand-muted text-lg">Clientes que han transformado su seguridad legal con nosotros.</p>
-        </div>
-        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 relative z-10">
-          {TESTIMONIALS.map((t) => (
-            <motion.div
-              key={t.id}
-              whileHover={{ y: -10 }}
-              className="bg-brand-bg p-12 relative border border-brand-primary/5"
-            >
-              <div className="text-brand-accent text-8xl font-serif absolute -top-4 left-8 opacity-10">“</div>
-              <p className="text-xl font-light italic mb-10 relative z-10 leading-relaxed">"{t.content}"</p>
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-brand-accent rounded-full flex items-center justify-center text-white font-bold">
-                  {t.name.charAt(0)}
-                </div>
-                <div>
-                  <p className="font-bold uppercase tracking-[0.2em] text-xs">{t.name}</p>
-                  <p className="text-brand-accent text-[10px] font-bold uppercase tracking-widest">{t.role}</p>
-                </div>
-              </div>
-            </motion.div>
-          ))}
         </div>
       </section>
 
@@ -693,16 +826,18 @@ const HomePage = ({ setActivePage }: { setActivePage: (p: string) => void }) => 
 const ServicesPage = ({ setActivePage }: { setActivePage: (p: string) => void }) => {
   const getServiceImage = (id: string) => {
     const images: Record<string, string> = {
-      fiscal: '1450101499163-c8848c66ca85',
-      laboral: '1554224155-6726b3ff858f',
-      contable: '1521791055366-0d553872125f',
-      mercantil: '1505664194779-8beaceb93744',
-      software: '1460925895917-afdab827c52f',
-      seguros: '1557800636-894a64c1696f',
+      // Asesoría Legal — balanza de justicia / tribunal
+      legal: '1589829545856-d10d557cf95f',
+      // Constitución de Empresas — firma notarial / apertura de empresa
       constitucion: '1486406146926-c627a92ad1ab',
-      compliance: '1507679799987-c73779587ccf'
+      // Inversión — finanzas / capital / crecimiento
+      inversion: '1579621970795-87facc2f976d',
+      // Inteligencia Artificial Aplicada — IA / circuitos / datos
+      ia: '1677442136019-21780ecad995',
+      // Ecosistema Digital & Automatización — dashboard digital / laptop moderno
+      digital: '1519389950473-47ba0277781c',
     };
-    return images[id] || '1507679799987-c73779587ccf';
+    return images[id] || '1589829545856-d10d557cf95f';
   };
 
   return (
@@ -918,7 +1053,15 @@ const BLOG_POSTS = [
     category: "Fiscal",
     date: "15 Oct 2024",
     readTime: "5 min",
-    image: "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&q=80"
+    author: "Equipo Medla Asesores",
+    tags: ["IRPF", "Fiscalidad", "Reforma"],
+    image: "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&q=80",
+    content: [
+      "La reciente reforma fiscal aprobada en España introduce cambios estructurales que afectan a empresas de todos los tamaños. Desde modificaciones en el tipo efectivo del Impuesto sobre Sociedades hasta ajustes en la tributación de rentas del capital, el nuevo marco normativo exige una revisión estratégica de cómo estructurar sus operaciones.",
+      "Uno de los puntos más relevantes es la limitación adicional a la compensación de bases imponibles negativas para grandes empresas, que ahora queda reducida al 50% de la base imponible previa a la compensación cuando la cifra de negocios supere los 20 millones de euros. Esto obliga a replantear la planificación fiscal a medio plazo y anticipar el impacto en el flujo de caja.",
+      "En el ámbito del IRPF, destaca la nueva escala de gravamen para rendimientos del capital mobiliario que superen los 300.000 euros, que pasa a tributar al 30%. Esta medida afecta especialmente a socios y administradores que perciben dividendos o ganancias patrimoniales derivadas de la venta de participaciones.",
+      "Desde Medla Asesores, recomendamos realizar con urgencia una auditoría fiscal preventiva para identificar exposiciones, anticipar provisiones y restructurar, donde sea posible, la forma en que se distribuyen beneficios y se articulan las relaciones entre sociedades del mismo grupo. La planificación proactiva es la mejor defensa ante la incertidumbre normativa."
+    ]
   },
   {
     id: 2,
@@ -927,16 +1070,32 @@ const BLOG_POSTS = [
     category: "Legal",
     date: "02 Oct 2024",
     readTime: "7 min",
-    image: "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?auto=format&fit=crop&q=80"
+    author: "Equipo Medla Asesores",
+    tags: ["Compliance", "Derecho Penal", "Gobierno Corporativo"],
+    image: "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?auto=format&fit=crop&q=80",
+    content: [
+      "El artículo 31 bis del Código Penal español establece la responsabilidad penal de las personas jurídicas, una realidad que muchas empresas aún subestiman. Contar con un modelo de compliance penal robusto no es solo una cuestión de conformidad legal: es una palanca estratégica para proteger el patrimonio, la reputación y la continuidad del negocio.",
+      "Un Modelo de Prevención de Delitos (MPD) eficaz debe mapear los riesgos penales específicos del sector y de la actividad de la empresa —desde la corrupción de funcionarios hasta el blanqueo de capitales o los delitos medioambientales—, e implementar controles internos que mitiguen su probabilidad e impacto.",
+      "Más allá del escudo jurídico, un programa de compliance bien diseñado genera confianza. Los inversores, clientes institucionales y socios internacionales valoran cada vez más la solidez del gobierno corporativo como factor diferenciador en sus decisiones. El compliance ya no es un coste: es una inversión en reputación.",
+      "En Medla diseñamos modelos de compliance a medida: realizamos el mapa de riesgos, redactamos el código ético y los protocolos de actuación, formamos al equipo directivo y auditamos periódicamente el sistema para asegurar su vigencia ante posibles cambios normativos o en la estructura de la empresa."
+    ]
   },
   {
     id: 3,
-    title: "Ciberseguridad y Responsabilidad Legal en la Era Digital",
-    excerpt: "Cómo las empresas de tecnología deben estructurar sus políticas de datos y seguridad para evitar sanciones según la nueva normativa europea.",
-    category: "Digital",
+    title: "Inteligencia Artificial y Regulación: El AI Act y su impacto empresarial",
+    excerpt: "Cómo las empresas deben prepararse ante el nuevo reglamento europeo de IA y qué obligaciones impone según el nivel de riesgo de sus sistemas.",
+    category: "Digital & IA",
     date: "28 Sep 2024",
     readTime: "6 min",
-    image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80"
+    author: "Equipo Medla Asesores",
+    tags: ["Inteligencia Artificial", "AI Act", "Compliance Digital"],
+    image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80",
+    content: [
+      "El Reglamento Europeo de Inteligencia Artificial (AI Act), en vigor desde agosto de 2024, establece un marco normativo por niveles de riesgo que obligará a miles de empresas a adaptar sus sistemas y procesos antes de los plazos establecidos. Ignorarlo no es una opción: las multas pueden alcanzar el 7% de la facturación global anual.",
+      "El reglamento clasifica los sistemas de IA en cuatro categorías: riesgo inaceptable (prohibidos), alto riesgo (requieren certificación previa), riesgo limitado (transparencia obligatoria) y riesgo mínimo (sin restricciones). Las empresas que usen IA en RRHH, scoring crediticio, asistentes educativos o sistemas de seguridad crítica quedan dentro de la categoría de alto riesgo.",
+      "Las obligaciones para sistemas de alto riesgo incluyen: documentación técnica exhaustiva, registro de actividad (logs), medidas de robustez y precisión, supervisión humana efectiva y cumplimiento de requisitos de datos de entrenamiento. Todo ello debe ser verificable ante las autoridades de supervisión nacionales.",
+      "Desde Medla asesoramos a empresas en la auditoría jurídica de sus sistemas de IA, la clasificación de sus herramientas según el reglamento y la implementación de las medidas de compliance necesarias. La ventana para prepararse es corta: los primeros plazos de cumplimiento llegan en 2025."
+    ]
   },
   {
     id: 4,
@@ -945,7 +1104,15 @@ const BLOG_POSTS = [
     category: "Corporativo",
     date: "12 Sep 2024",
     readTime: "8 min",
-    image: "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&q=80"
+    author: "Equipo Medla Asesores",
+    tags: ["M&A", "Due Diligence", "Inversión"],
+    image: "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&q=80",
+    content: [
+      "Una adquisición empresarial sin un proceso riguroso de due diligence es como comprar un inmueble sin visitar ni revisar los planos. La due diligence legal no busca simplemente validar documentos: busca descubrir contingencias que pueden alterar radicalmente el valor del negocio o incluso hacer inviable la operación.",
+      "El proceso debe cubrir al menos cuatro áreas críticas: (1) Estructura societaria y propiedad real del capital; (2) Contratos materiales, licencias y acuerdos de exclusividad; (3) Litigios pendientes, reclamaciones fiscales y laborales; (4) Propiedad intelectual, bases de datos y activos digitales.",
+      "En operaciones transfronterizas se añaden capas de complejidad: distintos régimen de responsabilidad, obligaciones de notificación ante reguladores europeos (como la CNMV o la Dirección General de Competencia de la CE) y la necesidad de coordinar equipos legales en múltiples jurisdicciones.",
+      "La clave no es solo encontrar los problemas, sino estructurar el precio, las garantías y las cláusulas de representaciones y garantías (R&W) para que la operación siga siendo viable a pesar de los riesgos detectados. Un asesor legal con experiencia en M&A transforma la due diligence de un trámite en una ventaja negociadora."
+    ]
   },
   {
     id: 5,
@@ -954,20 +1121,151 @@ const BLOG_POSTS = [
     category: "Emprendimiento",
     date: "05 Sep 2024",
     readTime: "4 min",
-    image: "https://images.unsplash.com/photo-1556761175-5973dc0f32d7?auto=format&fit=crop&q=80"
+    author: "Equipo Medla Asesores",
+    tags: ["Startups", "Fiscalidad", "Emprendimiento"],
+    image: "https://images.unsplash.com/photo-1556761175-5973dc0f32d7?auto=format&fit=crop&q=80",
+    content: [
+      "La Ley 28/2022, conocida como Ley de Startups, ha supuesto un antes y un después en el ecosistema emprendedor español. Sus medidas están diseñadas para posicionar a España como hub de innovación europeo, atrayendo tanto talento internacional como capital inversor.",
+      "Entre los beneficios fiscales más relevantes destaca la deducción por inversión en empresas de nueva creación, que asciende al 50% (con base máxima de 100.000 euros anuales). Además, las ‘stock options’ quedan exentas hasta 50.000 euros anuales, lo que facilita enormemente la atracción de talento cualificado sin agotar la caja de la startup.",
+      "El régimen especial del IRPF para trabajadores desplazados (conocido como régimen de impatriados o ‘Ley Beckham’) ha sido ampliado para incluir a nómadas digitales y emprendedores que se trasladen a España, permitiendo tributar al 24% por rentas de hasta 600.000 euros durante 5 años.",
+      "Para acogerse a estos beneficios, la empresa debe ser reconocida como startup innovadora por ENISA. La solicitud requiere documentación específica sobre el carácter innovador del modelo de negocio y el componente tecnológico. Desde Medla gestionamos este proceso de certificación y estructuramos la empresa desde el primer día para aprovechar al máximo todas las ventajas disponibles."
+    ]
   },
   {
     id: 6,
-    title: "Negociación Contractual y Cláusulas de Escape",
-    excerpt: "Prepare sus contratos con visión a futuro. Formas estratégicas de proteger su empresa ante escenarios macroeconómicos inestables.",
-    category: "Mercantil",
+    title: "Agentes de IA en el Negocio: Marco Legal y Primeros Pasos",
+    excerpt: "Qué deben saber los directivos antes de implementar agentes de IA en ventas, soporte y operaciones: responsabilidad, datos y contratos.",
+    category: "Digital & IA",
     date: "28 Ago 2024",
     readTime: "6 min",
-    image: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&q=80"
+    author: "Equipo Medla Asesores",
+    tags: ["Agentes IA", "Automatización", "Marco Legal"],
+    image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80",
+    content: [
+      "Los agentes de inteligencia artificial ya están transformando cómo las empresas interactúan con clientes, gestionan operaciones internas y toman decisiones. Sin embargo, desplegar un agente de IA sin haber resuelto las cuestiones legales subyacentes es un riesgo que muchos directivos no están midiendo correctamente.",
+      "El primer ámbito de atención es la protección de datos. Si el agente procesa información personal de clientes o empleados, aplica el RGPD con toda su extensión: base jurídica del tratamiento, información al interesado, acuerdos de encargado del tratamiento con el proveedor de IA y evaluaciones de impacto (EIPD) cuando el riesgo sea alto.",
+      "El segundo punto es la responsabilidad. ¿Quién responde si el agente da una información errónea que causa un perjuicio económico a un cliente? La respuesta depende de cómo estén redactados los términos de uso, las comunicaciones al usuario y los contratos con el proveedor tecnológico. Un mal diseño legal puede convertir al empresario en el único responsable.",
+      "Desde Medla acompañamos a empresas en el diseño del marco legal completo para la implantación de agentes de IA: desde la selección del proveedor y la negociación del contrato, hasta la redacción de los avisos legales para usuarios y la adaptación al AI Act. La IA avanza rápido; el marco legal también debe hacerlo."
+    ]
   }
 ];
 
+type BlogPost = typeof BLOG_POSTS[0];
+
+const BlogPostDetail = ({ post, onBack, setActivePage }: { post: BlogPost; onBack: () => void; setActivePage: (p: string) => void }) => (
+  <motion.div
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+    exit={{ opacity: 0 }}
+    transition={{ duration: 0.4 }}
+    className="pt-20"
+  >
+    {/* Hero */}
+    <section className="relative h-[55vh] flex items-end overflow-hidden">
+      <motion.img
+        initial={{ scale: 1.1 }}
+        animate={{ scale: 1 }}
+        transition={{ duration: 1.4 }}
+        src={post.image}
+        alt={post.title}
+        className="absolute inset-0 w-full h-full object-cover brightness-[0.35]"
+      />
+      <div className="relative z-10 max-w-4xl mx-auto px-6 pb-16 w-full">
+        <button
+          onClick={onBack}
+          className="flex items-center gap-2 text-white/60 hover:text-brand-accent transition-colors text-xs uppercase tracking-widest font-bold mb-8"
+        >
+          <ArrowRight className="rotate-180 w-4 h-4" /> Volver al Blog
+        </button>
+        <span className="inline-block bg-brand-accent text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 mb-6">
+          {post.category}
+        </span>
+        <h1 className="text-4xl md:text-5xl text-white font-serif leading-tight mb-6">{post.title}</h1>
+        <div className="flex items-center gap-6 text-white/50 text-xs uppercase tracking-widest font-semibold">
+          <span className="flex items-center gap-2"><CalendarIcon size={13} className="text-brand-accent" /> {post.date}</span>
+          <span>·</span>
+          <span>{post.readTime} lectura</span>
+          <span>·</span>
+          <span>{post.author}</span>
+        </div>
+      </div>
+    </section>
+
+    {/* Content */}
+    <section className="section-padding bg-white">
+      <div className="max-w-4xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-20">
+          {/* Article body */}
+          <article className="space-y-8">
+            {post.content.map((paragraph, i) => (
+              <p key={i} className={`leading-relaxed ${i === 0 ? 'text-xl text-brand-primary font-light' : 'text-brand-muted text-lg font-light'}`}>
+                {paragraph}
+              </p>
+            ))}
+
+            {/* Divider + CTA */}
+            <div className="mt-16 pt-12 border-t border-brand-primary/10">
+              <div className="bg-brand-primary text-white p-10">
+                <span className="text-brand-accent text-xs uppercase tracking-[0.35em] font-bold block mb-4">¿Necesita asesoramiento?</span>
+                <h3 className="text-2xl font-serif mb-4">Hablemos de su caso concreto</h3>
+                <p className="text-white/60 text-sm mb-8 font-light leading-relaxed">
+                  Nuestro equipo analiza su situación particular y le ofrece una hoja de ruta clara y accionable.
+                </p>
+                <button
+                  onClick={() => setActivePage('action')}
+                  className="btn-primary text-sm py-3 px-8"
+                >
+                  Agendar Consulta
+                </button>
+              </div>
+            </div>
+          </article>
+
+          {/* Sidebar */}
+          <aside className="space-y-10">
+            <div>
+              <h4 className="text-xs uppercase tracking-[0.3em] font-bold text-brand-muted mb-4">Etiquetas</h4>
+              <div className="flex flex-wrap gap-2">
+                {post.tags.map(tag => (
+                  <span key={tag} className="text-xs bg-brand-bg border border-brand-primary/10 px-3 py-1.5 font-semibold tracking-wide text-brand-primary">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="bg-brand-bg border border-brand-primary/5 p-8">
+              <h4 className="text-xs uppercase tracking-[0.3em] font-bold text-brand-muted mb-6">Sobre Medla</h4>
+              <p className="text-sm text-brand-muted font-light leading-relaxed">
+                Somos su socio estratégico en el ámbito legal, fiscal y digital. Combinamos rigor jurídico con visión empresarial para ayudarle a crecer con seguridad.
+              </p>
+              <button
+                onClick={() => setActivePage('action')}
+                className="mt-6 w-full btn-primary py-3 text-sm"
+              >
+                Contactar
+              </button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </motion.div>
+);
+
 const BlogPage = ({ setActivePage }: { setActivePage: (p: string) => void }) => {
+  const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
+
+  if (selectedPost) {
+    return (
+      <BlogPostDetail
+        post={selectedPost}
+        onBack={() => setSelectedPost(null)}
+        setActivePage={setActivePage}
+      />
+    );
+  }
+
   return (
     <div className="pt-20">
       {/* Header */}
@@ -1001,6 +1299,7 @@ const BlogPage = ({ setActivePage }: { setActivePage: (p: string) => void }) => 
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-100px" }}
                 transition={{ duration: 0.5, delay: i * 0.1 }}
+                onClick={() => setSelectedPost(post)}
                 className="bg-white border border-brand-primary/5 overflow-hidden group cursor-pointer hover:shadow-xl transition-all duration-500 flex flex-col h-full rounded-sm"
               >
                 <div className="relative h-64 overflow-hidden">

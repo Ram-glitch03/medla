@@ -1,14 +1,9 @@
 import {
   Scale,
-  Briefcase,
-  Calculator,
-  FileText,
-  ShieldCheck,
-  Users,
-  Laptop,
-  Shield,
   Building2,
-  ClipboardCheck
+  TrendingUp,
+  Cpu,
+  Rocket,
 } from 'lucide-react';
 import { Service, Testimonial, TeamMember, ServicePackage } from './types';
 
@@ -21,68 +16,74 @@ export const COLORS = {
 
 export const SERVICES: Service[] = [
   {
-    id: 'fiscal',
-    title: 'Asesoría Fiscal',
-    description: 'Optimización de la carga impositiva y cumplimiento riguroso de las obligaciones tributarias.',
-    icon: Calculator,
-    benefits: ['Planificación fiscal estratégica', 'Gestión de impuestos (IVA, Sociedades, IRPF)', 'Representación ante inspecciones'],
-    longDescription: 'En un entorno normativo en constante cambio, nuestra asesoría fiscal le proporciona la tranquilidad de saber que su empresa cumple con todas sus obligaciones mientras optimiza su factura fiscal de manera legal y ética.'
-  },
-  {
-    id: 'laboral',
-    title: 'Asesoría Laboral',
-    description: 'Gestión integral de recursos humanos, nóminas y cumplimiento de la normativa laboral vigente.',
-    icon: Users,
-    benefits: ['Confección de nóminas y seguros sociales', 'Contratos y despidos', 'Auditoría laboral preventiva'],
-    longDescription: 'Protegemos el activo más valioso de su empresa: las personas. Gestionamos toda la complejidad administrativa y legal de las relaciones laborales para que usted pueda centrarse en el crecimiento de su negocio.'
-  },
-  {
-    id: 'contable',
-    title: 'Asesoría Contable',
-    description: 'Información financiera precisa y actualizada para una toma de decisiones estratégica.',
-    icon: FileText,
-    benefits: ['Contabilidad en tiempo real', 'Análisis de balances y resultados', 'Legalización de libros oficiales'],
-    longDescription: 'La contabilidad no es solo una obligación, es la brújula de su negocio. Proporcionamos estados financieros claros y detallados que reflejan la realidad de su empresa.'
-  },
-  {
-    id: 'mercantil',
-    title: 'Derecho Mercantil',
-    description: 'Soporte legal sólido para todas las etapas y transacciones de su vida societaria.',
+    id: 'legal',
+    title: 'Asesoría Legal',
+    description: 'Blindaje jurídico integral para su empresa: desde contratos hasta litigios, con rigor y visión estratégica.',
     icon: Scale,
-    benefits: ['Constitución de sociedades', 'Modificaciones estatutarias', 'Contratación mercantil'],
-    longDescription: 'Desde la creación hasta la expansión o reestructuración, nuestros abogados mercantilistas aseguran que cada paso legal sea firme y proteja sus intereses a largo plazo.'
-  },
-  {
-    id: 'software',
-    title: 'Digitalización y Software',
-    description: 'Implementación de soluciones ERP y CRM para optimizar la gestión operativa de su empresa.',
-    icon: Laptop,
-    benefits: ['Selección e implantación de ERP', 'Digitalización de procesos', 'Formación tecnológica'],
-    longDescription: 'Transformamos su operativa mediante la tecnología. Ayudamos a su empresa a dar el salto digital implementando las herramientas que mejor se adaptan a su flujo de trabajo.'
-  },
-  {
-    id: 'seguros',
-    title: 'Seguros Corporativos',
-    description: 'Protección integral contra riesgos empresariales, desde responsabilidad civil hasta ciberseguridad.',
-    icon: Shield,
-    benefits: ['Responsabilidad Civil', 'Ciberseguros', 'Seguros de Crédito y Caución'],
-    longDescription: 'Blindamos su patrimonio y su continuidad de negocio. Analizamos sus riesgos específicos para contratar las pólizas que realmente necesita, sin sobrecostes.'
+    benefits: [
+      'Contratos mercantiles y civiles a medida',
+      'Representación ante juzgados y organismos públicos',
+      'Compliance penal y prevención de riesgos',
+      'Protección de datos (RGPD) y propiedad intelectual',
+      'Recuperación de deuda y cobros'
+    ],
+    longDescription: 'La seguridad jurídica no es un lujo, es la base de cualquier negocio sólido. En Medla acompañamos a sus empresas en cada decisión legal: redactamos y revisamos contratos, gestionamos litigios con precisión, e implantamos sistemas de compliance que protegen su reputación y patrimonio. Nuestro equipo de abogados combina profundidad jurídica con visión empresarial para que cada consejo sea actionable y no solo teórico.'
   },
   {
     id: 'constitucion',
-    title: 'Constitución Express',
-    description: 'Creación de nuevas sociedades de forma rápida y eficiente, cumpliendo todos los requisitos legales.',
+    title: 'Constitución de Empresas',
+    description: 'Damos vida a su proyecto empresarial con rapidez, seguridad jurídica y la estructura óptima para escalar.',
     icon: Building2,
-    benefits: ['Alta en 48-72 horas', 'Asesoramiento en estatutos', 'Tramitación telemática completa'],
-    longDescription: 'Convertimos su idea en una realidad legal en tiempo récord. Gestionamos todo el proceso ante notario y registro mercantil para que usted solo se preocupe de emprender.'
+    benefits: [
+      'Elección óptima de forma jurídica (SL, SA, etc.)',
+      'Alta completa en 48–72 horas',
+      'Diseño de estatutos a medida',
+      'Pactos de socios y acuerdos de confidencialidad',
+      'Asesoramiento fiscal en la estructura inicial'
+    ],
+    longDescription: 'El cómo se constituye una empresa determina cómo crece, cómo paga impuestos y cómo se protege. Analizamos su proyecto, su modelo de negocio y sus objetivos para recomendar la estructura legal y fiscal más ventajosa. Gestionamos todo el proceso notarial y registral de forma ágil y transparente, dejando cada detalle blindado desde el primer día.'
   },
   {
-    id: 'compliance',
-    title: 'Compliance y Auditoría',
-    description: 'Prevención de riesgos penales y cumplimiento normativo para asegurar la integridad de su marca.',
-    icon: ClipboardCheck,
-    benefits: ['Prevención de Riesgos Penales', 'Protección de Datos (RGPD)', 'Auditoría de Procesos'],
-    longDescription: 'La integridad es su mejor activo. Implementamos sistemas de control interno que aseguran el cumplimiento de todas las normativas vigentes, evitando sanciones y daños reputacionales.'
+    id: 'inversion',
+    title: 'Inversión',
+    description: 'Estructuramos operaciones de inversión con rigor jurídico y visión financiera para maximizar su retorno.',
+    icon: TrendingUp,
+    benefits: [
+      'Due diligence legal y financiero',
+      'Estructuración de rondas de financiación',
+      'Contratos de inversión y pactos de socios',
+      'M&A: compraventa de empresas y activos',
+      'Planificación fiscal para inversores'
+    ],
+    longDescription: 'Invertir bien va más allá de los números: requiere una arquitectura legal impecable. Asesoramos a inversores, startups y grupos empresariales en la estructuración de operaciones de capital, fusiones, adquisiciones y rondas de financiación. Cada operación se diseña para maximizar la protección jurídica y la eficiencia fiscal, mitigando riesgos en cada fase del proceso.'
+  },
+  {
+    id: 'ia',
+    title: 'Inteligencia Artificial Aplicada',
+    description: 'Asesoramos a su empresa en la adopción estratégica de IA: desde la regulación hasta el impacto real en el negocio.',
+    icon: Cpu,
+    benefits: [
+      'Diagnóstico de madurez digital e IA de su empresa',
+      'Hoja de ruta de adopción de IA por fases',
+      'Marco legal: AI Act europeo y regulación vigente',
+      'Uso ético y responsable de datos e IA',
+      'Formación ejecutiva en IA para directivos'
+    ],
+    longDescription: 'La inteligencia artificial transforma industrias, pero adoptarla sin criterio genera riesgos legales, éticos y operativos. En Medla le asesoramos estratégicamente: evaluamos su preparación actual, identificamos las oportunidades de mayor impacto y le guiamos en el cumplimiento del AI Act europeo. No vendemos tecnología, vendemos criterio: el que necesita para decidir con inteligencia en la era de la IA.'
+  },
+  {
+    id: 'digital',
+    title: 'Ecosistema Digital & Automatización',
+    description: 'Construimos su motor de crecimiento digital: web, agentes de IA, CRM, campañas y automatización de negocio en un solo ecosistema.',
+    icon: Rocket,
+    benefits: [
+      'Web corporativa y landing pages de alto impacto',
+      'Agentes de IA para ventas, soporte y operaciones',
+      'CRM especializado e–implantación y gestión',
+      'Estrategia y manejo de campañas digitales',
+      'Automatización de procesos internos y flujos de trabajo'
+    ],
+    longDescription: 'El crecimiento moderno se construye con sistemas, no con esfuerzo manual. En Medla diseñamos y desplegamos su ecosistema digital completo: desde una web que convierte y landing pages que capturan clientes, hasta agentes de IA que atienden, prospectan y cierran ventas 24/7. Integramos su CRM, automatizamos sus procesos y gestionamos sus campañas para que su negocio crezca mientras usted se enfoca en lo estratégico.'
   }
 ];
 
@@ -98,6 +99,30 @@ export const TESTIMONIALS: Testimonial[] = [
     name: 'Elena Martínez',
     role: 'Fundadora, Tech Solutions SL',
     content: 'Profesionalidad, cercanía y resultados. No son solo asesores, son socios estratégicos que entienden mi negocio.',
+  },
+  {
+    id: '3',
+    name: 'Javier Álvarez',
+    role: 'Director General, Construcciones Álvarez',
+    content: 'Gracias a su asesoría fiscal ahorramos más de 80.000€ en el último ejercicio. Una inversión que se amortiza sola.'
+  },
+  {
+    id: '4',
+    name: 'Laura Sánchez',
+    role: 'Socia, Clínica Dental Sánchez & Asociados',
+    content: 'La constitución de nuestra sociedad fue ágil y sin sorpresas. El acompañamiento desde el primer día marca la diferencia.'
+  },
+  {
+    id: '5',
+    name: 'Miguel Torrecilla',
+    role: 'CEO, Logística Torrecilla Express',
+    content: 'Superaron una inspección de trabajo sin ninguna sanción. Su auditoría preventiva es lo mejor que pudimos hacer.'
+  },
+  {
+    id: '6',
+    name: 'Isabel Fuentes',
+    role: 'Directora, Hotel Boutique Fuentes',
+    content: 'El diseño web que nos crearon disparó nuestras reservas directas. Combinan lo legal y lo digital de forma única.'
   }
 ];
 
@@ -120,8 +145,8 @@ export const TEAM: TeamMember[] = [
 
 export const FAQS = [
   {
-    question: '¿Cómo funciona la primera consulta gratuita?',
-    answer: 'Es una sesión de 15 minutos donde analizamos los puntos clave de su situación y determinamos si podemos ayudarle de manera efectiva.'
+    question: '¿Cómo funciona la primera consulta?',
+    answer: 'La primera consulta es una sesión de asesoramiento profesional de 30 minutos con un especialista dedicado. Tiene un coste de 90€ que se descuentan íntegramente si contrata cualquiera de nuestros servicios o planes.'
   },
   {
     question: '¿Tienen experiencia específica en hostelería?',
@@ -136,13 +161,33 @@ export const FAQS = [
 export const SUCCESS_CASES = [
   {
     title: 'Reestructuración de Grupo Hotelero',
-    outcome: 'Ahorro fiscal del 25% anual mediante una nueva estructura de holding.',
+    outcome: 'Ahorro fiscal del 25% anual mediante una nueva estructura de holding familiar que redujo la tributación efectiva.',
     category: 'Fiscal / Mercantil'
   },
   {
     title: 'Defensa en Inspección de Trabajo',
-    outcome: 'Resolución favorable sin sanciones tras auditoría preventiva de 6 meses.',
+    outcome: 'Resolución favorable sin sanciones tras auditoría preventiva de 6 meses en empresa logística con 120 empleados.',
     category: 'Laboral'
+  },
+  {
+    title: 'Digitalización de Clínica Dental',
+    outcome: 'Implementación de ERP médico + web corporativa que incrementó las citas online en un 340% en 4 meses.',
+    category: 'Digital / Software'
+  },
+  {
+    title: 'Expansión Internacional de Startup',
+    outcome: 'Estructura fiscal en España y Portugal con ahorro de 60.000€ anuales en tributación internacional.',
+    category: 'Fiscal Internacional'
+  },
+  {
+    title: 'Compliance para Grupo Constructor',
+    outcome: 'Plan de Prevención de Riesgos Penales certificado que desbloqueó contratos públicos por valor de 2M€.',
+    category: 'Compliance'
+  },
+  {
+    title: 'Constitución Express de Franquicia',
+    outcome: 'Alta completa de 3 sociedades de franquicia en 48h con protección de marca registrada incluida.',
+    category: 'Mercantil'
   }
 ];
 
